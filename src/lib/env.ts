@@ -64,4 +64,6 @@ export const LIMITS = {
   recurringMinMonths: 3,
   spikeFactor: 1.5,
   waitlistPerIpPerHour: 5,
+  signInCodesPerHour: 5, // per IP and per email address
+  signInTriesPer15Min: 10, // per IP and per email address
 } as const;

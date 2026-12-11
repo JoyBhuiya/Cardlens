@@ -1,10 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
 import { anonDb } from "@/lib/db";
 import { LIMITS } from "@/lib/env";
-import { hashIp, takeRateLimit } from "@/lib/usage";
+import { clientIp, hashIp, takeRateLimit } from "@/lib/usage";
 
 const Schema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(320),
@@ -14,12 +13,6 @@ const Schema = z.object({
 });
 
 export type WaitlistState = { ok: boolean; error?: string; segment?: string };
-
-/** The visitor address as set by the edge proxy (first X-Forwarded-For entry). */
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-}
 
 export async function joinWaitlist(_prev: WaitlistState, formData: FormData): Promise<WaitlistState> {
   const parsed = Schema.safeParse({

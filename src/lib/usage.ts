@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { headers } from "next/headers";
 import { anonDb, type Db } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { UserError } from "@/lib/errors";
@@ -57,6 +58,12 @@ export function aiMeter(db: Db, userId: string, purpose: AiPurpose): AiMeter {
       );
     },
   };
+}
+
+/** The visitor address as set by the edge proxy (first X-Forwarded-For entry). */
+export async function clientIp(): Promise<string> {
+  const h = await headers();
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
 }
 
 export function hashIp(ip: string): string {
